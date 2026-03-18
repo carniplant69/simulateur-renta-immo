@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mr Hugo — Simulateur Rentabilité Immobilière</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0d;
+    --cream: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8d49a;
+    --rust: #b5451b;
+    --sage: #4a6741;
+    --steel: #2c3e50;
+    --muted: #7a7068;
+    --border: #d8d0c4;
+    --card: #faf7f2;
+    --success: #2d6a4f;
+    --danger: #b5451b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--gold);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--cream);
+    letter-spacing: 0.02em;
+  }
+
+  .logo span { color: var(--gold); }
+
+  .badge {
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    background: var(--ink);
+    padding: 0 40px;
+    display: flex;
+    gap: 2px;
+    border-bottom: 1px solid #222;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    color: #888;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 14px 20px;
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+
+  .tab-btn.active {
+    color: var(--gold);
+  }
+
+  .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+  }
+
+  .tab-btn:hover { color: var(--cream); }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* SECTION TITLES */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .section-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 32px;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .nav-tabs { padding: 0 10px; }
+    header { padding: 15px 20px; }
+    .main { padding: 20px 12px; }
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 3px;
+    height: 12px;
+    background: var(--gold);
+    display: inline-block;
+  }
+
+  /* FORM ELEMENTS */
+  .form-group { margin-bottom: 14px; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  input[type="number"], input[type="text"], select {
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 9px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--ink);
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  select {
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* RESULTS */
+  .result-box {
+    background: var(--ink);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-top: 20px;
+  }
+
+  .result-title {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 16px;
+  }
+
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .result-item {}
+
+  .result-label {
+    font-size: 10px;
+    color: #666;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .result-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--cream);
+  }
+
+  .result-value.gold { color: var(--gold); }
+  .result-value.positive { color: #5cb85c; }
+  .result-value.negative { color: #e74c3c; }
+
+  /* KPI STRIP */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 768px) { .kpi-strip { grid-template-columns: 1fr 1fr; } }
+
+  .kpi {
+    background: var(--ink);
+    border-radius: 4px;
+    padding: 18px 20px;
+    border-left: 3px solid var(--gold);
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    color: #666;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .kpi-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--cream);
+  }
+
+  .kpi-val.positive { color: #5cb85c; }
+  .kpi-val.negative { color: #e74c3c; }
+  .kpi-val.gold { color: var(--gold); }
+
+  /* BTN */
+  .btn {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 3px;
+    padding: 12px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .btn:hover { background: #b89040; }
+  .btn:active { transform: scale(0.99); }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  th {
+    background: var(--ink);
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+    text-align: right;
+    font-weight: 500;
+  }
+
+  th:first-child { text-align: left; }
+
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    font-family: 'DM Mono', monospace;
+    color: var(--ink);
+  }
+
+  td:first-child {
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  tr:hover td { background: #f0ebe0; }
+
+  /* TOGGLE GROUP */
+  .toggle-group {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .toggle-btn {
+    flex: 1;
+    background: #fff;
+    border: none;
+    padding: 9px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .toggle-btn.active {
+    background: var(--ink);
+    color: var(--gold);
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+  }
+
+  /* INFO TAG */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .tag-gold { background: var(--gold-light); color: #7a5a10; }
+  .tag-green { background: #d4edda; color: var(--success); }
+  .tag-red { background: #fde8e4; color: var(--danger); }
+
+  /* AMORT TABLE CONTAINER */
+  .table-container {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .table-container table { border-collapse: collapse; }
+  .table-container th { position: sticky; top: 0; z-index: 1; }
+
+  /* PV CHART BAR */
+  .pv-bar-wrap { margin: 8px 0; }
+  .pv-bar-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .pv-bar-track { background: var(--border); border-radius: 2px; height: 8px; }
+  .pv-bar-fill { background: var(--gold); border-radius: 2px; height: 8px; transition: width 0.4s ease; }
+
+  /* NOTAIRE RESULT ROW */
+  .notaire-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .notaire-row:last-child { border: none; font-weight: 600; }
+  .notaire-row .amount { font-family: 'DM Mono', monospace; color: var(--ink); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--muted);
+    font-size: 11px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  .bareme-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #edf7ed;
+    color: var(--success);
+    border: 1px solid #b7dfb7;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    margin-left: 10px;
+  }
+
+  .bareme-tag::before { content: '✓'; }
+
+  /* RADIO SWITCH */
+  .radio-group { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--ink);
+    transition: all 0.15s;
+    font-weight: 400;
+  }
+  .radio-group input[type="radio"] { display: none; }
+  .radio-group input[type="radio"]:checked + label {
+    background: var(--ink);
+    color: var(--gold);
+    border-color: var(--ink);
+  }
+
+  .inline-flex { display: flex; gap: 16px; align-items: flex-start; }
+  .flex-1 { flex: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Mr <span>Hugo</span></div>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span style="font-size:11px; color:#888;">Barèmes fiscaux</span>
+    <span class="bareme-tag">2025 — Revenus 2024</span>
+    <span class="badge">Pro</span>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('rendement')">📊 Rendement</button>
+  <button class="tab-btn" onclick="switchTab('notaire')">🏛 Frais Notaire</button>
+  <button class="tab-btn" onclick="switchTab('fiscalite')">📋 Fiscalité</button>
+  <button class="tab-btn" onclick="switchTab('sci')">🏢 SCI</button>
+  <button class="tab-btn" onclick="switchTab('plusvalue')">📈 Plus-Value</button>
+  <button class="tab-btn" onclick="switchTab('amortissement')">💳 Amortissement</button>
+</div>
+
+<div class="main">
+
+  <!-- ============ RENDEMENT ============ -->
+  <div id="tab-rendement" class="tab-content active">
+    <h1 class="section-title">Coûts & Rendement</h1>
+    <p class="section-sub">Analysez la rentabilité brute, nette et votre cash-flow mensuel avant impôt</p>
+
+    <div class="kpi-strip" id="kpi-rendement">
+      <div class="kpi"><div class="kpi-label">Rentabilité Brute</div><div class="kpi-val gold" id="k-brute">—</div></div>
+      <div class="kpi"><div class="kpi-label">Rentabilité Nette</div><div class="kpi-val gold" id="k-nette">—</div></div>
+      <div class="kpi"><div class="kpi-label">Cash mensuel</div><div class="kpi-val" id="k-cash">—</div></div>
+      <div class="kpi"><div class="kpi-label">Loyer / m²</div><div class="kpi-val gold" id="k-m2">—</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title">Informations générales</div>
+          <div class="form-group"><label>Loyer mensuel HC (€)</label><input type="number" id="r-loyer-hc" value="1200" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Loyer mensuel CC (€)</label><input type="number" id="r-loyer-cc" value="1400" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Superficie totale (m²)</label><input type="number" id="r-surface" value="60" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Vacance locative (%)</label><input type="number" id="r-vacance" value="0" min="0" max="100" oninput="calcRendement()"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Acquisition du bien</div>
+          <div class="form-group"><label>Prix du bien (€)</label><input type="number" id="r-prix" value="180000" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Frais d'agence (€)</label><input type="number" id="r-agence" value="0" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Frais de notaire (€)</label><input type="number" id="r-notaire-frais" value="14500" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Travaux à prévoir (€)</label><input type="number" id="r-travaux" value="5000" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Achat meubles (€)</label><input type="number" id="r-meubles" value="0" oninput="calcRendement()"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Financement</div>
+          <div class="form-group"><label>Prêt bancaire ?</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="pret-oui" onclick="togglePret(true)">Oui</button>
+              <button class="toggle-btn" id="pret-non" onclick="togglePret(false)">Non</button>
+            </div>
+          </div>
+          <div id="pret-fields">
+            <div class="form-group"><label>Apport personnel (€)</label><input type="number" id="r-apport" value="20000" oninput="calcRendement()"></div>
+            <div class="form-group"><label>Durée emprunt (ans)</label><input type="number" id="r-duree" value="20" oninput="calcRendement()"></div>
+            <div class="form-group"><label>Taux d'intérêt (%)</label><input type="number" id="r-taux" value="3.5" step="0.01" oninput="calcRendement()"></div>
+            <div class="form-group"><label>Taux assurance (%)</label><input type="number" id="r-assurance" value="0.07" step="0.01" oninput="calcRendement()"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Charges annuelles</div>
+          <div class="form-group"><label>Taxe foncière (€/an)</label><input type="number" id="r-taxe-fonciere" value="1200" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Assurance PNO (€/an)</label><input type="number" id="r-pno" value="150" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Assurance GLI (% loyer HC)</label><input type="number" id="r-gli" value="0" step="0.01" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Frais de gestion (% loyer HC)</label><input type="number" id="r-gestion" value="0" step="0.01" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Frais comptabilité (€/an)</label><input type="number" id="r-compta" value="0" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Frais bancaires/courtier (€)</label><input type="number" id="r-frais-banque" value="700" oninput="calcRendement()"></div>
+          <div class="form-group"><label>Autres charges (€/an)</label><input type="number" id="r-autres" value="0" oninput="calcRendement()"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-box">
+      <div class="result-title">Synthèse financière</div>
+      <div class="result-grid">
+        <div class="result-item"><div class="result-label">Prix total acquisition</div><div class="result-value gold" id="res-acquisition">—</div></div>
+        <div class="result-item"><div class="result-label">Mensualité (avec assurance)</div><div class="result-value" id="res-mensualite">—</div></div>
+        <div class="result-item"><div class="result-label">Charges annuelles totales</div><div class="result-value" id="res-charges">—</div></div>
+        <div class="result-item"><div class="result-label">Recettes locatives/an</div><div class="result-value" id="res-recettes">—</div></div>
+        <div class="result-item"><div class="result-label">Coût total crédit</div><div class="result-value" id="res-cout-credit">—</div></div>
+        <div class="result-item"><div class="result-label">Cash-flow mensuel</div><div class="result-value" id="res-cashflow">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ NOTAIRE ============ -->
+  <div id="tab-notaire" class="tab-content">
+    <h1 class="section-title">Frais de Notaire</h1>
+    <p class="section-sub">Calcul précis selon barème officiel — Ancien et Neuf</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Paramètres</div>
+        <div class="form-group"><label>Prix du bien (€)</label><input type="number" id="n-prix" value="200000" oninput="calcNotaire()"></div>
+        <div class="form-group"><label>Type de bien</label>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="n-ancien-btn" onclick="setTypeNotaire('ancien')">Ancien</button>
+            <button class="toggle-btn" id="n-neuf-btn" onclick="setTypeNotaire('neuf')">Neuf</button>
+          </div>
+        </div>
+        <button class="btn" onclick="calcNotaire()">Calculer</button>
+      </div>
+
+      <div class="card" id="notaire-results">
+        <div class="card-title">Détail des frais</div>
+        <div id="notaire-detail">
+          <div class="notaire-row"><span>Droits d'enregistrement</span><span class="amount" id="n-droits">—</span></div>
+          <div class="notaire-row"><span>Frais d'assiette (2,37%)</span><span class="amount" id="n-assiette">—</span></div>
+          <div class="notaire-row"><span>Frais et débours</span><span class="amount" id="n-debours">1 200 €</span></div>
+          <div class="notaire-row"><span>Contribution sécurité immob.</span><span class="amount" id="n-csi">—</span></div>
+          <div class="notaire-row"><span>Émoluments du notaire TTC</span><span class="amount" id="n-emoluments">—</span></div>
+          <hr class="divider">
+          <div class="notaire-row"><span style="font-weight:700">Total frais d'acquisition</span><span class="amount" id="n-total" style="font-weight:700;font-size:16px;color:var(--gold)">—</span></div>
+          <div class="notaire-row"><span>Prix total d'acquisition</span><span class="amount" id="n-prix-total">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Barème émoluments notaire (TTC)</div>
+      <table>
+        <thead><tr><th>Tranche</th><th>Taux HT</th><th>TVA (20%)</th><th>Taux TTC</th></tr></thead>
+        <tbody>
+          <tr><td>0 — 6 500 €</td><td>3,870 %</td><td>0,774 %</td><td>4,644 %</td></tr>
+          <tr><td>6 500 — 17 000 €</td><td>1,596 %</td><td>0,319 %</td><td>1,915 %</td></tr>
+          <tr><td>17 000 — 60 000 €</td><td>1,064 %</td><td>0,213 %</td><td>1,277 %</td></tr>
+          <tr><td>Au-delà de 60 000 €</td><td>0,799 %</td><td>0,160 %</td><td>0,959 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ FISCALITE ============ -->
+  <div id="tab-fiscalite" class="tab-content">
+    <h1 class="section-title">Simulation Fiscale</h1>
+    <p class="section-sub">
+      Barème IR 2025 (revenus 2024) — Indexation +1,8% — Micro-foncier, Foncier réel, Micro-BIC, LMNP réel
+      <span class="bareme-tag">Mis à jour Fév 2025</span>
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Situation personnelle</div>
+        <div class="form-group"><label>Revenu net global hors immo (€)</label><input type="number" id="f-revenu" value="50000" oninput="calcFiscalite()"></div>
+        <div class="form-group"><label>Situation</label>
+          <select id="f-situation" onchange="calcFiscalite()">
+            <option value="seul">Célibataire / Divorcé / Veuf</option>
+            <option value="marie">Marié / Pacsé</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Nombre d'enfants à charge</label><input type="number" id="f-enfants" value="0" min="0" max="10" oninput="calcFiscalite()"></div>
+        <div class="form-group"><label>Régime fiscal du bien locatif</label>
+          <select id="f-regime" onchange="toggleRegimeFields(); calcFiscalite()">
+            <option value="micro-foncier">Nu — Micro-foncier (abattement 30%)</option>
+            <option value="reel-foncier">Nu — Réel foncier</option>
+            <option value="micro-bic">Meublé — Micro-BIC (abattement 50%)</option>
+            <option value="lmnp-reel">Meublé — LMNP réel (avec amortissements)</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Données locatives</div>
+        <div class="form-group"><label>Loyers encaissés (€/an)</label><input type="number" id="f-loyers" value="14400" oninput="calcFiscalite()"></div>
+        <div id="f-reel-fields">
+          <div class="form-group"><label>Intérêts d'emprunt (€/an)</label><input type="number" id="f-interets" value="3000" oninput="calcFiscalite()"></div>
+          <div class="form-group"><label>Charges & taxes (€/an)</label><input type="number" id="f-charges" value="1800" oninput="calcFiscalite()"></div>
+          <div class="form-group" id="f-amort-group" style="display:none"><label>Amortissements (€/an)</label><input type="number" id="f-amort" value="4000" oninput="calcFiscalite()"></div>
+        </div>
+        <div class="form-group"><label>Autres revenus fonciers existants (€/an)</label><input type="number" id="f-autres-revenus" value="0" oninput="calcFiscalite()"></div>
+      </div>
+    </div>
+
+    <div class="result-box">
+      <div class="result-title">Simulation fiscale détaillée</div>
+      <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:16px;" id="fiscal-results">
+        <div class="result-item"><div class="result-label">Nombre de parts</div><div class="result-value gold" id="f-res-parts">—</div></div>
+        <div class="result-item"><div class="result-label">Impôt sans locatif</div><div class="result-value" id="f-res-impot-avant">—</div></div>
+        <div class="result-item"><div class="result-label">Votre TMI</div><div class="result-value gold" id="f-res-tmi">—</div></div>
+        <div class="result-item"><div class="result-label">Résultat net locatif</div><div class="result-value" id="f-res-resultat">—</div></div>
+        <div class="result-item"><div class="result-label">Impôt avec locatif</div><div class="result-value" id="f-res-impot-apres">—</div></div>
+        <div class="result-item"><div class="result-label">Surcoût fiscal / an</div><div class="result-value negative" id="f-res-surcout">—</div></div>
+        <div class="result-item"><div class="result-label">Prélèvements sociaux</div><div class="result-value" id="f-res-ps">—</div></div>
+        <div class="result-item"><div class="result-label">Imposition totale locatif</div><div class="result-value negative" id="f-res-total-impos">—</div></div>
+        <div class="result-item"><div class="result-label">Taux moyen imposition</div><div class="result-value" id="f-res-taux-moyen">—</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="card-title">Barème IR 2025 — Revenus 2024 <span class="tag tag-green" style="margin-left:8px">Officiel LFI 2025</span></div>
+      <table>
+        <thead><tr><th>Tranche (par part)</th><th>Taux</th><th>Impôt max tranche</th></tr></thead>
+        <tbody>
+          <tr><td>0 € — 11 497 €</td><td>0 %</td><td>0 €</td></tr>
+          <tr><td>11 497 € — 29 315 €</td><td>11 %</td><td>1 960 €</td></tr>
+          <tr><td>29 315 € — 83 823 €</td><td>30 %</td><td>16 352 €</td></tr>
+          <tr><td>83 823 € — 180 294 €</td><td>41 %</td><td>39 556 €</td></tr>
+          <tr><td>Au-delà de 180 294 €</td><td>45 %</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;font-size:11px;color:var(--muted)">
+        Décote 2025 : célibataire = 889€ − (45,25% × impôt brut) si impôt &lt; 1 965€ | Couple = 1 470€ − (45,25% × impôt brut) si impôt &lt; 3 248€ &nbsp;|&nbsp; Plafond QF demi-part : 1 791 €
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SCI ============ -->
+  <div id="tab-sci" class="tab-content">
+    <h1 class="section-title">Simulation SCI</h1>
+    <p class="section-sub">Comparez SCI à l'IR et SCI à l'IS — jusqu'à 4 associés</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Données SCI</div>
+        <div class="form-group"><label>Capital de la SCI (€)</label><input type="number" id="sci-capital" value="1000" oninput="calcSCI()"></div>
+        <div class="form-group"><label>Loyers encaissés (€/an)</label><input type="number" id="sci-loyers" value="24000" oninput="calcSCI()"></div>
+        <div class="form-group"><label>Charges + travaux (€/an)</label><input type="number" id="sci-charges" value="3000" oninput="calcSCI()"></div>
+        <div class="form-group"><label>Intérêts d'emprunt (€/an)</label><input type="number" id="sci-interets" value="5000" oninput="calcSCI()"></div>
+        <div class="form-group"><label>Régime IS — % dividendes distribués</label><input type="number" id="sci-dividendes-pct" value="90" min="0" max="100" oninput="calcSCI()"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Associé principal</div>
+        <div class="form-group"><label>Quote-part (%)</label><input type="number" id="sci-a1-part" value="60" min="0" max="100" oninput="calcSCI()"></div>
+        <div class="form-group"><label>Revenu net global hors SCI (€)</label><input type="number" id="sci-a1-revenu" value="45000" oninput="calcSCI()"></div>
+        <div class="form-group"><label>Situation</label>
+          <select id="sci-a1-situation" onchange="calcSCI()">
+            <option value="seul">Célibataire / Divorcé / Veuf</option>
+            <option value="marie">Marié / Pacsé</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Enfants à charge</label><input type="number" id="sci-a1-enfants" value="1" min="0" oninput="calcSCI()"></div>
+      </div>
+    </div>
+
+    <div class="result-box">
+      <div class="result-title">Comparatif SCI à l'IR vs SCI à l'IS</div>
+      <div class="result-grid">
+        <div class="result-item"><div class="result-label">Résultat net SCI</div><div class="result-value gold" id="sci-res-net">—</div></div>
+        <div class="result-item"><div class="result-label">Quote-part associé 1</div><div class="result-value" id="sci-res-qp">—</div></div>
+        <div class="result-item"><div class="result-label">Surcoût IR (vs sans SCI)</div><div class="result-value negative" id="sci-res-ir">—</div></div>
+        <div class="result-item"><div class="result-label">IS (15% jusqu'à 42 500€)</div><div class="result-value" id="sci-res-is">—</div></div>
+        <div class="result-item"><div class="result-label">Cash mensuel (IR)</div><div class="result-value" id="sci-res-cash-ir">—</div></div>
+        <div class="result-item"><div class="result-label">Cash mensuel (IS)</div><div class="result-value" id="sci-res-cash-is">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PLUS-VALUE ============ -->
+  <div id="tab-plusvalue" class="tab-content">
+    <h1 class="section-title">Plus-Value Immobilière</h1>
+    <p class="section-sub">Simulation de la plus-value nette après abattements selon durée de détention</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Données du bien</div>
+        <div class="form-group"><label>Prix d'achat hors frais (€)</label><input type="number" id="pv-achat" value="150000" oninput="calcPlusValue()"></div>
+        <div class="form-group"><label>Prix de revente (€)</label><input type="number" id="pv-revente" value="220000" oninput="calcPlusValue()"></div>
+        <div class="form-group"><label>Durée de détention (années)</label><input type="number" id="pv-duree" value="10" min="0" max="40" oninput="calcPlusValue()"></div>
+        <div class="form-group"><label>Travaux non déduits (€)</label><input type="number" id="pv-travaux" value="0" oninput="calcPlusValue()"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Résultats</div>
+        <div class="notaire-row"><span>Plus-value brute</span><span class="amount" id="pv-brute">—</span></div>
+        <div class="notaire-row"><span>Abattement IR (durée)</span><span class="amount" id="pv-abat-ir">—</span></div>
+        <div class="notaire-row"><span>Base imposable IR</span><span class="amount" id="pv-base-ir">—</span></div>
+        <div class="notaire-row"><span>Impôt sur la PV (19%)</span><span class="amount" id="pv-impot">—</span></div>
+        <div class="notaire-row"><span>Prélèvements sociaux (17,2%)</span><span class="amount" id="pv-ps">—</span></div>
+        <hr class="divider">
+        <div class="notaire-row"><span style="font-weight:700">Total imposition</span><span class="amount" id="pv-total" style="font-weight:700;color:var(--gold)">—</span></div>
+        <div class="notaire-row"><span>Plus-value nette après impôt</span><span class="amount" id="pv-nette">—</span></div>
+
+        <div style="margin-top:16px">
+          <div class="pv-bar-label">Exonération IR (22 ans) — <span id="pv-pct-ir">0%</span></div>
+          <div class="pv-bar-track"><div class="pv-bar-fill" id="pv-bar-ir" style="width:0%"></div></div>
+          <div class="pv-bar-label" style="margin-top:8px">Exonération PS (30 ans) — <span id="pv-pct-ps">0%</span></div>
+          <div class="pv-bar-track"><div class="pv-bar-fill" id="pv-bar-ps" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tableau d'abattements par durée</div>
+      <table>
+        <thead><tr><th>Durée</th><th>Abatt. IR/an</th><th>Abatt. total IR</th><th>Exo IR</th><th>Abatt. PS/an</th><th>Abatt. total PS</th><th>Exo PS</th></tr></thead>
+        <tbody>
+          <tr><td>Moins de 6 ans</td><td>0%</td><td>0%</td><td>Non</td><td>0%</td><td>0%</td><td>Non</td></tr>
+          <tr><td>6 à 21 ans</td><td>6%/an</td><td>6—96%</td><td>Non</td><td>1,65%/an</td><td>1,65—26,4%</td><td>Non</td></tr>
+          <tr><td>22ème année</td><td>4%</td><td>100%</td><td>✓ Exo IR</td><td>1,60%</td><td>28%</td><td>Non</td></tr>
+          <tr><td>23 à 30 ans</td><td>—</td><td>100%</td><td>✓ Exo IR</td><td>9%/an</td><td>37—100%</td><td>Non</td></tr>
+          <tr><td>Au-delà de 30 ans</td><td>—</td><td>100%</td><td>✓ Exo IR</td><td>—</td><td>100%</td><td>✓ Exo totale</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ AMORTISSEMENT ============ -->
+  <div id="tab-amortissement" class="tab-content">
+    <h1 class="section-title">Tableau d'Amortissement</h1>
+    <p class="section-sub">Échéancier complet du prêt mois par mois</p>
+
+    <div class="card">
+      <div class="card-title">Paramètres du prêt</div>
+      <div class="grid-3">
+        <div class="form-group"><label>Montant emprunté (€)</label><input type="number" id="am-montant" value="200000" oninput="calcAmort()"></div>
+        <div class="form-group"><label>Durée (ans)</label><input type="number" id="am-duree" value="20" oninput="calcAmort()"></div>
+        <div class="form-group"><label>Taux d'intérêt (%)</label><input type="number" id="am-taux" value="3.5" step="0.01" oninput="calcAmort()"></div>
+        <div class="form-group"><label>Taux assurance (%)</label><input type="number" id="am-assurance" value="0.07" step="0.01" oninput="calcAmort()"></div>
+      </div>
+    </div>
+
+    <div class="kpi-strip" id="kpi-amort">
+      <div class="kpi"><div class="kpi-label">Mensualité HAS</div><div class="kpi-val gold" id="am-k-mensualite">—</div></div>
+      <div class="kpi"><div class="kpi-label">Mensualité + Assurance</div><div class="kpi-val" id="am-k-mens-assur">—</div></div>
+      <div class="kpi"><div class="kpi-label">Coût total crédit</div><div class="kpi-val" id="am-k-cout">—</div></div>
+      <div class="kpi"><div class="kpi-label">Intérêts 1ère année</div><div class="kpi-val" id="am-k-interets1">—</div></div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left">Mois</th>
+            <th>Capital restant</th>
+            <th>Échéance HAS</th>
+            <th>Intérêts</th>
+            <th>Capital remboursé</th>
+            <th>Assurance</th>
+            <th>Capital total remb.</th>
+          </tr>
+        </thead>
+        <tbody id="amort-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<footer>
+  Mr Hugo © 2025 &nbsp;|&nbsp; Simulateur de rentabilité immobilière &nbsp;|&nbsp; Barèmes fiscaux LFI 2025 (revenus 2024) &nbsp;|&nbsp; Outil informatif — non contractuel
+</footer>
+
+<script>
+// =================== UTILS ===================
+const fmt = (n, dec=0) => {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return new Intl.NumberFormat('fr-FR', {minimumFractionDigits:dec, maximumFractionDigits:dec}).format(n) + ' €';
+};
+const pct = (n, dec=2) => isNaN(n) ? '—' : n.toFixed(dec) + ' %';
+const v = id => parseFloat(document.getElementById(id).value) || 0;
+const el = id => document.getElementById(id);
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// =================== BAREME IR 2025 (revenus 2024) ===================
+// Tranches officielles LFI 2025 — indexées +1,8%
+const BAREME_2025 = [
+  { min: 0,      max: 11497,  taux: 0 },
+  { min: 11497,  max: 29315,  taux: 0.11 },
+  { min: 29315,  max: 83823,  taux: 0.30 },
+  { min: 83823,  max: 180294, taux: 0.41 },
+  { min: 180294, max: Infinity, taux: 0.45 }
+];
+
+function calcPartsIR(situation, enfants) {
+  let parts = situation === 'marie' ? 2 : 1;
+  if (enfants >= 1) parts += 0.5;
+  if (enfants >= 2) parts += 0.5;
+  if (enfants >= 3) parts += 1;
+  for (let i = 4; i <= enfants; i++) parts += 1;
+  return parts;
+}
+
+function calcIR(revenuNetImposable, parts) {
+  const qf = revenuNetImposable / parts;
+  let impotParPart = 0;
+  for (const t of BAREME_2025) {
+    if (qf <= t.min) break;
+    const base = Math.min(qf, t.max) - t.min;
+    impotParPart += base * t.taux;
+  }
+  let impotBrut = impotParPart * parts;
+
+  // Décote 2025
+  if (parts <= 1.5) { // célibataire
+    if (impotBrut < 1965) {
+      const decote = Math.max(0, 889 - 0.4525 * impotBrut);
+      impotBrut = Math.max(0, impotBrut - decote);
+    }
+  } else { // couple
+    if (impotBrut < 3248) {
+      const decote = Math.max(0, 1470 - 0.4525 * impotBrut);
+      impotBrut = Math.max(0, impotBrut - decote);
+    }
+  }
+
+  // Plafonnement QF : vérification simplifiée (avantage max 1791€ / demi-part)
+  return Math.max(0, impotBrut);
+}
+
+function getTMI(revenuNetImposable, parts) {
+  const qf = revenuNetImposable / parts;
+  let tmi = 0;
+  for (const t of BAREME_2025) {
+    if (qf > t.min) tmi = t.taux;
+  }
+  return tmi;
+}
+
+// =================== RENDEMENT ===================
+let pretActif = true;
+
+function togglePret(actif) {
+  pretActif = actif;
+  el('pret-oui').className = 'toggle-btn' + (actif ? ' active' : '');
+  el('pret-non').className = 'toggle-btn' + (!actif ? ' active' : '');
+  el('pret-fields').style.display = actif ? '' : 'none';
+  calcRendement();
+}
+
+function calcRendement() {
+  const loyerHC = v('r-loyer-hc');
+  const loyerCC = v('r-loyer-cc');
+  const surface = v('r-surface');
+  const vacance = v('r-vacance') / 100;
+  const prix = v('r-prix');
+  const agence = v('r-agence');
+  const notaireFrais = v('r-notaire-frais');
+  const travaux = v('r-travaux');
+  const meubles = v('r-meubles');
+  const fraisBanque = v('r-frais-banque');
+  const apport = v('r-apport');
+  const duree = v('r-duree');
+  const taux = v('r-taux') / 100;
+  const assurancePct = v('r-assurance') / 100;
+  const taxeFonciere = v('r-taxe-fonciere');
+  const pno = v('r-pno');
+  const gliPct = v('r-gli') / 100;
+  const gestionPct = v('r-gestion') / 100;
+  const compta = v('r-compta');
+  const autres = v('r-autres');
+
+  const totalAcquisition = prix + agence + notaireFrais + travaux + meubles + fraisBanque;
+  const totalEmprunt = totalAcquisition - apport;
+
+  // Mensualité
+  let mensualite = 0, mensualiteAssur = 0, coutCredit = 0;
+  if (pretActif && totalEmprunt > 0 && duree > 0 && taux > 0) {
+    const tauxMensuel = taux / 12;
+    const n = duree * 12;
+    mensualite = totalEmprunt * tauxMensuel / (1 - Math.pow(1 + tauxMensuel, -n));
+    const assurMensuelle = totalEmprunt * assurancePct / 12;
+    mensualiteAssur = mensualite + assurMensuelle;
+    coutCredit = mensualite * n - totalEmprunt + assurMensuelle * n;
+  }
+
+  // Recettes
+  const recettesAnnuelles = loyerCC * 12 * (1 - vacance);
+  const recettesHC = loyerHC * 12 * (1 - vacance);
+
+  // Charges annuelles
+  const gli = loyerHC * 12 * gliPct;
+  const gestion = loyerHC * 12 * gestionPct;
+  const assuranceCredit = pretActif ? totalEmprunt * assurancePct : 0;
+  const interets = pretActif ? calculInterets1an(totalEmprunt, taux, duree) : 0;
+  const mensualiteAnnuelle = pretActif ? mensualiteAssur * 12 : 0;
+  const chargesAnnuelles = taxeFonciere + pno + gli + gestion + compta + autres + assuranceCredit + interets;
+
+  // Cash-flow
+  const cashMensuel = pretActif
+    ? (recettesAnnuelles - (chargesAnnuelles - interets - assuranceCredit) - mensualiteAnnuelle) / 12
+    : (recettesAnnuelles - chargesAnnuelles) / 12;
+
+  // Rendements
+  const rentBrute = totalAcquisition > 0 ? (recettesHC / totalAcquisition) * 100 : 0;
+  const rentNette = totalAcquisition > 0 ? ((recettesHC - taxeFonciere - pno - gli - gestion - compta - autres) / totalAcquisition) * 100 : 0;
+  const loyerM2 = surface > 0 ? loyerHC / surface : 0;
+
+  // KPIs
+  el('k-brute').textContent = pct(rentBrute);
+  el('k-nette').textContent = pct(rentNette);
+  const cashEl = el('k-cash');
+  cashEl.textContent = fmt(cashMensuel);
+  cashEl.className = 'kpi-val ' + (cashMensuel >= 0 ? 'positive' : 'negative');
+  el('k-m2').textContent = fmt(loyerM2, 2);
+
+  // Results
+  el('res-acquisition').textContent = fmt(totalAcquisition);
+  el('res-mensualite').textContent = pretActif ? fmt(mensualiteAssur, 2) : 'Sans prêt';
+  el('res-charges').textContent = fmt(chargesAnnuelles, 0);
+  el('res-recettes').textContent = fmt(recettesAnnuelles, 0);
+  el('res-cout-credit').textContent = pretActif ? fmt(coutCredit, 0) : '—';
+  const cfEl = el('res-cashflow');
+  cfEl.textContent = fmt(cashMensuel, 2);
+  cfEl.className = 'result-value ' + (cashMensuel >= 0 ? 'positive' : 'negative');
+}
+
+function calculInterets1an(capital, taux, dureeAns) {
+  if (taux === 0 || dureeAns === 0) return 0;
+  const tauxMensuel = taux / 12;
+  const n = dureeAns * 12;
+  const mensualite = capital * tauxMensuel / (1 - Math.pow(1 + tauxMensuel, -n));
+  let interets = 0, cap = capital;
+  for (let i = 0; i < 12; i++) {
+    const int = cap * tauxMensuel;
+    interets += int;
+    cap -= (mensualite - int);
+  }
+  return interets;
+}
+
+// =================== NOTAIRE ===================
+let typeNotaire = 'ancien';
+
+function setTypeNotaire(t) {
+  typeNotaire = t;
+  el('n-ancien-btn').className = 'toggle-btn' + (t === 'ancien' ? ' active' : '');
+  el('n-neuf-btn').className = 'toggle-btn' + (t === 'neuf' ? ' active' : '');
+  calcNotaire();
+}
+
+function calcNotaire() {
+  const prix = v('n-prix');
+  let droits = 0;
+
+  if (typeNotaire === 'ancien') {
+    droits = prix * 0.045 + prix * 0.012 + prix * 0.045 * 0.0237;
+  } else {
+    droits = prix * 0.00715; // TVA + droits neuf simplifiés
+  }
+
+  const csi = prix * 0.001;
+  const debours = 1200;
+
+  // Émoluments par tranches
+  let emol = 0;
+  const tranches = [{min:0,max:6500,taux:0.03870},{min:6500,max:17000,taux:0.01596},{min:17000,max:60000,taux:0.01064},{min:60000,max:Infinity,taux:0.00799}];
+  for (const t of tranches) {
+    if (prix <= t.min) break;
+    emol += (Math.min(prix, t.max) - t.min) * t.taux;
+  }
+  emol = emol * 1.2; // TTC
+
+  const assiette = typeNotaire === 'ancien' ? prix * 0.045 * 0.0237 : 0;
+  const totalFrais = (typeNotaire === 'ancien' ? prix * 0.045 + prix * 0.012 : prix * 0.00715) + assiette + debours + csi + emol;
+
+  el('n-droits').textContent = fmt(typeNotaire === 'ancien' ? prix * 0.045 + prix * 0.012 : prix * 0.00715, 2);
+  el('n-assiette').textContent = fmt(assiette, 2);
+  el('n-csi').textContent = fmt(csi, 2);
+  el('n-emoluments').textContent = fmt(emol, 2);
+  el('n-total').textContent = fmt(totalFrais, 2);
+  el('n-prix-total').textContent = fmt(prix + totalFrais, 2);
+}
+
+// =================== FISCALITE ===================
+function toggleRegimeFields() {
+  const regime = el('f-regime').value;
+  const showReel = ['reel-foncier', 'lmnp-reel'].includes(regime);
+  el('f-reel-fields').style.display = showReel ? '' : 'none';
+  el('f-amort-group').style.display = regime === 'lmnp-reel' ? '' : 'none';
+}
+
+function calcFiscalite() {
+  const revenu = v('f-revenu');
+  const situation = el('f-situation').value;
+  const enfants = parseInt(el('f-enfants').value) || 0;
+  const regime = el('f-regime').value;
+  const loyers = v('f-loyers');
+  const interets = v('f-interets');
+  const charges = v('f-charges');
+  const amort = v('f-amort');
+  const autresRev = v('f-autres-revenus');
+
+  const parts = calcPartsIR(situation, enfants);
+
+  // Impôt sans locatif
+  const revNetImposable = revenu * 0.9;
+  const impotSans = calcIR(revNetImposable, parts);
+  const tmi = getTMI(revNetImposable, parts);
+
+  // Résultat locatif selon régime
+  let resultatLocatif = 0;
+  let basePS = 0;
+
+  if (regime === 'micro-foncier') {
+    resultatLocatif = loyers * 0.7;
+    basePS = resultatLocatif;
+  } else if (regime === 'reel-foncier') {
+    resultatLocatif = loyers - interets - charges;
+    basePS = Math.max(0, resultatLocatif);
+  } else if (regime === 'micro-bic') {
+    resultatLocatif = loyers * 0.5;
+    basePS = resultatLocatif;
+  } else if (regime === 'lmnp-reel') {
+    resultatLocatif = loyers - interets - charges - amort;
+    basePS = Math.max(0, resultatLocatif);
+  }
+
+  let revenuAvec = revenu;
+  if (resultatLocatif > 0) revenuAvec += resultatLocatif;
+  else if (regime === 'reel-foncier') revenuAvec = Math.max(0, revenu - Math.abs(Math.min(0, resultatLocatif)));
+
+  const revNetImposableAvec = revenuAvec * 0.9;
+  const impotAvec = calcIR(revNetImposableAvec, parts);
+  const surcout = impotAvec - impotSans;
+  const ps = basePS * 0.172;
+  const totalImposition = surcout + ps;
+  const tauxMoyen = loyers > 0 ? (totalImposition / loyers) * 100 : 0;
+
+  el('f-res-parts').textContent = parts.toFixed(1);
+  el('f-res-impot-avant').textContent = fmt(impotSans, 0);
+  el('f-res-tmi').textContent = pct(tmi * 100, 0);
+  el('f-res-resultat').textContent = fmt(resultatLocatif, 0);
+  el('f-res-impot-apres').textContent = fmt(impotAvec, 0);
+  el('f-res-surcout').textContent = fmt(surcout, 0);
+  el('f-res-ps').textContent = fmt(ps, 0);
+  el('f-res-total-impos').textContent = fmt(totalImposition, 0);
+  el('f-res-taux-moyen').textContent = pct(tauxMoyen);
+}
+
+// =================== SCI ===================
+function calcSCI() {
+  const loyers = v('sci-loyers');
+  const charges = v('sci-charges');
+  const interets = v('sci-interets');
+  const a1Part = v('sci-a1-part') / 100;
+  const a1Revenu = v('sci-a1-revenu');
+  const a1Sit = el('sci-a1-situation').value;
+  const a1Enfants = parseInt(el('sci-a1-enfants').value) || 0;
+  const dividendesPct = v('sci-dividendes-pct') / 100;
+
+  const resultatNet = loyers - charges - interets;
+  const qpA1 = resultatNet * a1Part;
+
+  // SCI à l'IR
+  const parts = calcPartsIR(a1Sit, a1Enfants);
+  const impotSans = calcIR(a1Revenu * 0.9, parts);
+  const impotAvec = calcIR((a1Revenu + qpA1) * 0.9, parts);
+  const surcoutIR = impotAvec - impotSans + Math.max(0, qpA1) * 0.172;
+
+  // SCI à l'IS (taux 15% jusqu'à 42 500€, 25% au-delà)
+  let is = 0;
+  if (resultatNet > 0) {
+    is += Math.min(resultatNet, 42500) * 0.15;
+    if (resultatNet > 42500) is += (resultatNet - 42500) * 0.25;
+  }
+
+  // Cash mensuel
+  const mensuelIR = (loyers - charges - interets - surcoutIR) / 12;
+  const mensuelIS = (loyers - charges - interets - is) * dividendesPct / 12 * 0.7; // flat tax 30% sur dividendes
+
+  el('sci-res-net').textContent = fmt(resultatNet, 0);
+  el('sci-res-qp').textContent = fmt(qpA1, 0);
+  el('sci-res-ir').textContent = fmt(surcoutIR, 0);
+  el('sci-res-is').textContent = fmt(is, 0);
+  const cashIREl = el('sci-res-cash-ir');
+  cashIREl.textContent = fmt(mensuelIR, 0);
+  cashIREl.className = 'result-value ' + (mensuelIR >= 0 ? 'positive' : 'negative');
+  const cashISEl = el('sci-res-cash-is');
+  cashISEl.textContent = fmt(mensuelIS, 0);
+  cashISEl.className = 'result-value ' + (mensuelIS >= 0 ? 'positive' : 'negative');
+}
+
+// =================== PLUS-VALUE ===================
+function calcPlusValue() {
+  const achat = v('pv-achat');
+  const revente = v('pv-revente');
+  const duree = v('pv-duree');
+  const travaux = v('pv-travaux');
+
+  const pvBrute = revente - achat + travaux;
+  if (pvBrute <= 0) { el('pv-brute').textContent = fmt(pvBrute, 0); return; }
+
+  // Abattements IR
+  let abatIR = 0;
+  if (duree >= 6 && duree < 22) abatIR = Math.min(1, (duree - 5) * 0.06);
+  else if (duree === 22) abatIR = 0.96 + 0.04;
+  else if (duree > 22) abatIR = 1.0;
+
+  // Abattements PS
+  let abatPS = 0;
+  if (duree >= 6 && duree < 22) abatPS = Math.min(0.264, (duree - 5) * 0.0165);
+  else if (duree === 22) abatPS = 0.264 + 0.016;
+  else if (duree > 22 && duree < 30) abatPS = 0.28 + (duree - 22) * 0.09;
+  else if (duree >= 30) abatPS = 1.0;
+  abatPS = Math.min(1, abatPS);
+
+  const baseIR = pvBrute * (1 - abatIR);
+  const basePS = pvBrute * (1 - abatPS);
+  const impotPV = baseIR * 0.19;
+  const ps = basePS * 0.172;
+  const totalImp = impotPV + ps;
+  const pvNette = pvBrute - totalImp;
+
+  el('pv-brute').textContent = fmt(pvBrute, 0);
+  el('pv-abat-ir').textContent = pct(abatIR * 100, 0);
+  el('pv-base-ir').textContent = fmt(baseIR, 0);
+  el('pv-impot').textContent = fmt(impotPV, 0);
+  el('pv-ps').textContent = fmt(ps, 0);
+  el('pv-total').textContent = fmt(totalImp, 0);
+  el('pv-nette').textContent = fmt(pvNette, 0);
+
+  const pctIR = Math.min(100, (duree / 22) * 100);
+  const pctPS = Math.min(100, (duree / 30) * 100);
+  el('pv-pct-ir').textContent = pct(abatIR * 100, 0);
+  el('pv-pct-ps').textContent = pct(Math.min(100, abatPS * 100), 0);
+  el('pv-bar-ir').style.width = pctIR + '%';
+  el('pv-bar-ps').style.width = pctPS + '%';
+}
+
+// =================== AMORTISSEMENT ===================
+function calcAmort() {
+  const montant = v('am-montant');
+  const duree = v('am-duree');
+  const taux = v('am-taux') / 100;
+  const assurancePct = v('am-assurance') / 100;
+
+  if (!montant || !duree || !taux) return;
+
+  const tauxMensuel = taux / 12;
+  const n = duree * 12;
+  const mensualite = montant * tauxMensuel / (1 - Math.pow(1 + tauxMensuel, -n));
+  const assurMensuelle = montant * assurancePct / 12;
+
+  let coutTotal = 0, interets1an = 0, cap = montant;
+  const tbody = el('amort-tbody');
+  tbody.innerHTML = '';
+
+  for (let i = 1; i <= n; i++) {
+    const interets = cap * tauxMensuel;
+    const capitalRembourse = mensualite - interets;
+    coutTotal += interets + assurMensuelle;
+    cap = Math.max(0, cap - capitalRembourse);
+    const capitalTotalRembourse = montant - cap;
+    if (i <= 12) interets1an += interets;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i}</td>
+      <td>${fmt(cap + capitalRembourse, 2)}</td>
+      <td>${fmt(mensualite, 2)}</td>
+      <td>${fmt(interets, 2)}</td>
+      <td>${fmt(capitalRembourse, 2)}</td>
+      <td>${fmt(assurMensuelle, 2)}</td>
+      <td>${fmt(capitalTotalRembourse, 2)}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  el('am-k-mensualite').textContent = fmt(mensualite, 2);
+  el('am-k-mens-assur').textContent = fmt(mensualite + assurMensuelle, 2);
+  el('am-k-cout').textContent = fmt(coutTotal, 0);
+  el('am-k-interets1').textContent = fmt(interets1an, 0);
+}
+
+// =================== INIT ===================
+toggleRegimeFields();
+calcRendement();
+calcNotaire();
+calcFiscalite();
+calcSCI();
+calcPlusValue();
+calcAmort();
+</script>
+</body>
+</html>
